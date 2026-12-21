@@ -1,0 +1,40 @@
+# Decisions
+
+## Before the first decision: Python instead of Java
+
+- **Chose:** Python with Flask, and SQL written by hand.
+- **Rejected:** Java with Spring Boot, which was my first idea. Also Django.
+- **Why:** I had pictured Java because the brief is full of strict rules. But most of those rules live in SQL and in a few small
+  functions, and Python says them in fewer lines. It is also the language I use most. Django would have given me accounts and an
+  admin screen, but it hides the SQL, and here the database constraints are the interesting part.
+
+## Decision 1: SQLite as the database
+
+- **Chose:** SQLite, a database in a single file.
+- **Rejected:** Postgres on Supabase, which the brief suggests.
+- **Why:** It comes with Python and needs no account, and it still has the foreign keys, checks and triggers I want. The cost is
+  real: only one server can use the file, only one change is saved at a time, and free hosts often wipe local files. With many users I
+  would choose Postgres.
+
+## Decision 2: Deleting a task hides it
+
+- **Chose:** Setting `deleted_at` and leaving the row and its timeline in place.
+- **Rejected:** Really deleting the row.
+- **Why:** Two goals pull against each other. Managers can delete tasks, but nobody may delete history, "including by
+  managers". Hiding the task satisfies both. The cost is that every query must remember to skip deleted tasks.
+
+## Decision 3: The database protects the history
+
+- **Chose:** Triggers that refuse any update or delete on `task_events`.
+- **Rejected:** Simply not building an edit or delete endpoint.
+- **Why:** Leaving out the endpoint only works until someone adds one. With triggers, a mistake in the server fails loudly.
+  Someone with direct access to the file could still remove the triggers, so this guards against the app, not against a
+  database administrator.
+
+## Decision 4: Follow the status rules exactly
+
+- **Chose:** Only the moves the brief names. Reopening goes to In Progress.
+- **Rejected:** Adding In Review back to In Progress, which many teams would expect.
+- **Why:** The brief says any other jump must be rejected. Adding a move because it seems sensible would break a written rule.
+  It is one word in `lifecycle.py` if the client wants it. The brief does not say where reopened work goes. I chose
+  In Progress because someone is about to work on it again.
