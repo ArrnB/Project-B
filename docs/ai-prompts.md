@@ -89,3 +89,32 @@ every commit.
 I measured it first: about 236 ms per commit on my hard drive, and almost nothing with it off. OFF can corrupt the file, so
 I did not take it. I set NORMAL in `connect()`, which is safe from corruption with WAL. The price is that a power cut could
 lose the last few changes.
+
+# Day 2
+
+## Overdue alerts (this one came out wrong)
+
+### Prompt
+
+> Add overdue alerts. An alert is a task past its due date that isn't done. You can dismiss an alert only for a task assigned
+> to you, and it only disappears for you. If the due date changes, the alert comes back.
+
+### What you got
+
+A table that saved the due date with each dismissal and hid the alert while the dates matched. It read well and I liked it.
+
+### What you corrected
+
+It was wrong. I wrote a test that moves the date into the future and then back to the original day:
+
+```
+FAILED tests/test_alerts.py::test_a_dismissed_alert_returns_after_any_due_date_change_even_back_to_the_original_date
+E       assert 0 == 1
+```
+
+### Follow-up prompt
+
+> Your version fails when the date goes back to its old value, because the saved date matches again. Drop the saved date.
+> Delete the dismissals whenever due_date really changes, and do it in the database so no code path can skip it.
+
+That gave the trigger I use now (Decision 5).

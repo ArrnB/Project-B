@@ -82,12 +82,18 @@ The source of truth is `tracker/schema.sql`. Ids are integers. SQLite has no dat
 | old_value, new_value | TEXT | A comment's text is in `new_value` |
 | created_at | TEXT | |
 
+**alert_dismissals**: who has dismissed which alert
+
+| Column | Type | Notes |
+|--------|------|-------|
+| task_id, user_id | INTEGER | Together the primary key |
+
 ## Which relationships are one-to-many, and which are many-to-many?
 
 **One-to-many:** user to owned projects, user to sessions, project to tasks, task to timeline entries.
 
-**Many-to-many:** people and projects (`project_members`), people and tasks (`task_assignees`), and tasks and the tasks that
-block them (`task_blockers`).
+**Many-to-many:** people and projects (`project_members`), people and tasks (`task_assignees`), tasks and the tasks that block
+them (`task_blockers`), people and dismissed alerts (`alert_dismissals`).
 
 ## Which constraints are enforced by the database, and which by application code, and why did you draw the line there?
 
@@ -102,6 +108,7 @@ server has a bug.
 | Blockers must be in the same project, and never the task itself | Yes | Yes |
 | History cannot be edited or deleted | Yes | No code tries to |
 | A blocked task remembers where it came from | Yes | Yes |
+| Changing a due date brings alerts back | Yes | |
 | Legal status moves, unfinished blockers | | Yes |
 | Circular blockers | | Yes |
 | Roles and what each person can see | | Yes |

@@ -89,6 +89,16 @@ BEGIN SELECT RAISE(ABORT, 'Task history cannot be changed'); END;
 CREATE TRIGGER IF NOT EXISTS task_events_no_delete BEFORE DELETE ON task_events
 BEGIN SELECT RAISE(ABORT, 'Task history cannot be deleted'); END;
 
+CREATE TABLE IF NOT EXISTS alert_dismissals (
+  task_id  INTEGER NOT NULL REFERENCES tasks(id),
+  user_id  INTEGER NOT NULL REFERENCES users(id),
+  PRIMARY KEY (task_id, user_id)
+);
+
+CREATE TRIGGER IF NOT EXISTS due_date_change_revives_alerts
+AFTER UPDATE OF due_date ON tasks WHEN OLD.due_date IS NOT NEW.due_date
+BEGIN DELETE FROM alert_dismissals WHERE task_id = NEW.id; END;
+
 CREATE INDEX IF NOT EXISTS idx_tasks_project_status ON tasks(project_id, status);
 CREATE INDEX IF NOT EXISTS idx_tasks_due ON tasks(due_date);
 CREATE INDEX IF NOT EXISTS idx_members_user ON project_members(user_id);

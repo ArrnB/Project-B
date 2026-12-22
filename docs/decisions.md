@@ -38,3 +38,12 @@
 - **Why:** The brief says any other jump must be rejected. Adding a move because it seems sensible would break a written rule.
   It is one word in `lifecycle.py` if the client wants it. The brief does not say where reopened work goes. I chose
   In Progress because someone is about to work on it again.
+
+## Decision 5: How a dismissed alert comes back
+
+- **Chose first:** Saving the due date with each dismissal, and hiding the alert while the two dates match.
+- **Rejected at first:** Deleting dismissals when the due date changes.
+- **Why:** It looked neat. Nothing had to run when a date changed, because a new date would no longer match.
+- **Later reversed:** My test moved a date into the future and then back to the original day. The dates matched again, so the
+  alert stayed hidden, although the brief says it returns when the due date changes. Now a trigger deletes the dismissals on
+  every due date change. It is a trigger so that no future way of changing a date can forget it.

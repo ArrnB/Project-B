@@ -51,3 +51,9 @@ def transaction(db):
         if db.in_transaction:
             db.execute("ROLLBACK")
         raise
+
+
+def scalar(db, sql, params=()):
+    """The first column of the first row, or None."""
+    row = db.execute(sql, params).fetchone()
+    return next(iter(row.values())) if row else None

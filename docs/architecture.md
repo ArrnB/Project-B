@@ -36,3 +36,4 @@ Rohan tries to move a task to Done while the task blocking it is unfinished:
 ## What did you decide *not* to build, and why?
 
 - **Sign-up and password reset.** They are not among the ten goals. A command adds people for now.
+- **A table or job for alerts.** An alert is just a query: past due and not done. Nothing can fall out of step.

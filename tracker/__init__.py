@@ -5,7 +5,7 @@ from werkzeug.routing import IntegerConverter
 from . import config
 from .db import close_db, open_database
 from .errors import AppError
-from .routes import projects, session, tasks, users
+from .routes import alerts, projects, session, tasks, users
 from .validate import MAX_ID
 
 
@@ -24,7 +24,7 @@ def create_app(db_file=None):
     open_database(app.config["DB_FILE"]).close()
     app.teardown_appcontext(close_db)
 
-    for module in (session, users, projects, tasks):
+    for module in (session, users, projects, tasks, alerts):
         app.register_blueprint(module.blueprint)
     app.register_error_handler(AppError, lambda error: error_response(error.status, error.message))
     app.register_error_handler(HTTPException, handle_http_error)
