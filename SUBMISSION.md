@@ -1,6 +1,6 @@
 # Submission
 
-Work in progress, end of day 1 of 4. I update this file every evening.
+Work in progress, end of day 2 of 4. I update this file every evening.
 
 ## Links
 
@@ -38,9 +38,9 @@ The API is then at http://localhost:4000/api.
 | 2 | Projects | Server done | Archived projects are read-only until restored. |
 | 3 | Tasks inside projects | Server done | Deleted tasks are hidden, not erased, so their history survives. |
 | 4 | Task lifecycle | Server done | Only the moves named in the brief. In Review cannot go back to In Progress. |
-| 5 | Assignment | Partial | The "my tasks" list comes with search on day 2. |
-| 6 | Finding things | Not started | Day 2 |
-| 7 | Bulk changes and CSV | Not started | Day 2 |
-| 8 | Dashboard | Not started | Day 2 |
+| 5 | Assignment | Server done | The database also refuses an assignee who is not on the project. |
+| 6 | Finding things | Server done | Search, filters, sorting and paging all run in SQL. |
+| 7 | Bulk changes and CSV | Server done | Up to 200 tasks per request. |
+| 8 | Dashboard | Server done | Weeks run Monday to Sunday in the company time zone. |
 | 9 | Permanent history | Server done | Database triggers refuse any edit or delete of a timeline entry. |
-| 10 | Overdue alerts | Not started | Day 2 |
+| 10 | Overdue alerts | Server done | Dismissing hides an alert only for the person who dismissed it. |

@@ -73,6 +73,20 @@ def test_csv_export_follows_the_filter_and_neutralises_formulas(world):
     assert "Not exported" not in exported
 
 
+def test_dashboard_counts_match_the_tasks_and_list_idle_people(world):
+    world.create_task(due_date=add_days(today(), -10), assignee_ids=[world.member.id])
+    world.create_task(due_date=today())
+    done = world.create_task()
+    world.move(world.member, done["id"], "in_progress", "in_review", "done")
+    body = world.manager.get("/dashboard")
+    assert body["headline"] == {"open": 2, "overdue": 1, "due_this_week": 1, "completed_this_week": 1}
+    assert len(body["completions"]) == 8
+    assert body["completions"][-1]["count"] == 1
+    people = {row["name"]: row for row in body["by_assignee"]}
+    assert people["Arjun"]["overdue"] == 1
+    assert people["Omar"]["open"] == 0
+
+
 def test_weeks_start_on_monday_at_midnight_in_the_company_time_zone():
     assert monday_of("2026-12-27") == "2026-12-21"
     assert monday_of("2026-12-21") == "2026-12-21"

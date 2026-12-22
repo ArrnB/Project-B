@@ -19,6 +19,9 @@ changes, I have to change both.
 1. **Tables and permissions.** Everything depends on "who can see this?". Adding it later means checking every query again.
 2. **Timeline together with tasks.** Every change has to write history, so I want it there before the first change exists.
 3. **Status rules.** They sit in one small file, so they are easy to test alone.
+4. **Alerts.** They only need tasks and due dates.
+5. **Search before bulk and CSV.** The export uses the same filter code, so it always matches the list.
+6. **Dashboard last on the server.** It only reads what the other parts create.
 
 ## What did you estimate versus what it actually took?
 
@@ -26,7 +29,9 @@ changes, I have to change both.
 |-----|------|----------|--------|-------------------|
 | 1 | Sign-in, projects, roles | 1.5 h | 1.25 h | Nothing |
 | 1 | Tasks, status rules, timeline | 1.5 h | 1.75 h | The tests were painfully slow. One SQLite setting fixed it the same evening |
+| 2 | Alerts | 0.5 h | 1 h | My first design failed its test, so I replaced it (Decision 5) |
+| 2 | Search, bulk, CSV, dashboard | 2.5 h | 2.25 h | Finishing a task and its blocker together depended on the order |
 
 ## What did you cut when you ran short?
 
-Nothing yet. If I fall behind, hosting and stretch ideas go first, and the rules go last.
+Nothing yet, but I decided not to build a screen for adding people. A command does it.

@@ -116,7 +116,7 @@ server has a bug.
 
 ## What did you deliberately denormalise?
 
-- **`tasks.completed_at`** could be worked out from the timeline. Storing it will keep the dashboard's weekly counts simple.
+- **`tasks.completed_at`** could be worked out from the timeline. Storing it keeps the dashboard's weekly counts simple.
 - **`tasks.updated_at`** is the time of the latest timeline entry. The list sorts by it.
 - **`project_id` in `task_blockers` and `task_assignees`** repeats what the task already knows. It lets the database check the
   same-project and membership rules.
