@@ -41,6 +41,14 @@ def test_sorting_puts_tasks_without_a_due_date_last_and_ranks_priority(world):
     assert titles(world.member, "?sort=priority") == ["sooner", "none", "later"]
 
 
+def test_csv_export_follows_the_filter_and_neutralises_formulas(world):
+    world.create_task(title='=HYPERLINK("bad")', priority="high")
+    world.create_task(title="Not exported", priority="low")
+    exported = world.member.call("GET", "/tasks/export.csv?priority=high").text
+    assert '"\'=HYPERLINK(""bad"")"' in exported
+    assert "Not exported" not in exported
+
+
 def test_weeks_start_on_monday_at_midnight_in_the_company_time_zone():
     assert monday_of("2026-12-27") == "2026-12-21"
     assert monday_of("2026-12-21") == "2026-12-21"

@@ -1,9 +1,9 @@
-from flask import Blueprint, g, jsonify, request
+from flask import Blueprint, Response, g, jsonify, request
 
 from ..auth import require_manager, require_user
 from ..db import get_db
 from ..services import tasks
-from ..services.task_list import list_tasks
+from ..services.task_list import export_csv, list_tasks
 from . import json_body
 
 blueprint = Blueprint("tasks_api", __name__, url_prefix="/api/tasks")
@@ -13,6 +13,13 @@ blueprint.before_request(require_user)
 @blueprint.get("")
 def index():
     return jsonify(list_tasks(get_db(), g.user, request.args))
+
+
+@blueprint.get("/export.csv")
+def export():
+    # The leading mark tells Excel that the file is UTF-8.
+    content = "\ufeff" + export_csv(get_db(), g.user, request.args)
+    return Response(content, mimetype="text/csv", headers={"Content-Disposition": "attachment; filename=tasks.csv"})
 
 
 @blueprint.post("")

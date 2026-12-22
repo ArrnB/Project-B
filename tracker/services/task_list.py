@@ -1,9 +1,11 @@
+import csv
+import io
 import json
 
 from .. import dates
 from .. import validate as check
 from ..db import scalar
-from .lifecycle import STATUSES
+from .lifecycle import STATUS_LABELS, STATUSES
 from .projects import visible_projects_sql
 
 PAGE_SIZE = 25
@@ -12,6 +14,7 @@ SORTS = {
     "priority": "CASE t.priority WHEN 'low' THEN 1 WHEN 'medium' THEN 2 WHEN 'high' THEN 3 ELSE 4 END",
     "updated": "t.updated_at",
 }
+CSV_HEADER = ["Task", "Project", "Title", "Status", "Priority", "Assignees", "Due date", "Overdue", "Last updated"]
 
 
 def list_tasks(db, user, query):
@@ -22,6 +25,20 @@ def list_tasks(db, user, query):
     page = min(requested, pages)
     items = _select_tasks(db, where, params, query, "LIMIT ? OFFSET ?", [PAGE_SIZE, (page - 1) * PAGE_SIZE])
     return {"items": items, "total": total, "page": page, "pages": pages, "page_size": PAGE_SIZE}
+
+
+def export_csv(db, user, query):
+    where, params = _build_filter(user, query)
+    output = io.StringIO()
+    writer = csv.writer(output)
+    writer.writerow(CSV_HEADER)
+    for task in _select_tasks(db, where, params, query):
+        writer.writerow(_csv_cell(value) for value in (
+            task["ref"], task["project_name"], task["title"], STATUS_LABELS[task["status"]], task["priority"],
+            "; ".join(person["name"] for person in task["assignees"]), task["due_date"],
+            "yes" if task["overdue"] else "no", task["updated_at"],
+        ))
+    return output.getvalue()
 
 
 def _build_filter(user, query):
@@ -74,3 +91,9 @@ def _order_by(query):
     sort = check.one_of(query.get("sort") or "updated", SORTS, "Sort")
     direction = check.one_of(query.get("dir") or ("asc" if sort == "due" else "desc"), ["asc", "desc"], "Direction")
     return f"{SORTS[sort]} {direction}, t.id {direction}"
+
+
+def _csv_cell(value):
+    cell = "" if value is None else str(value)
+    # Spreadsheets run cells starting with these characters as formulas.
+    return f"'{cell}" if cell.startswith(("=", "+", "-", "@", "\t", "\r")) else cell
