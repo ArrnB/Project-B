@@ -136,3 +136,18 @@ run a cell starting with `=` as a formula.
 ### What you corrected
 
 Nothing, but I turned both warnings into tests: searching for `%` and exporting a title that starts with `=`.
+
+## Bulk changes
+
+### Prompt
+
+> One bulk endpoint: status move, assign, unassign, or due date. Reuse the single-task functions so the rules can't differ.
+> Return ok or a reason for each task. What happens if I move a task and its own blocker to Done in the same request?
+
+### What you got
+
+A loop over the tasks. It admitted that the last question depended on the order.
+
+### What you corrected
+
+I asked it to try rejected tasks again as long as others still succeed. My test selects them in the awkward order.

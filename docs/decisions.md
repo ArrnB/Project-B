@@ -47,3 +47,17 @@
 - **Later reversed:** My test moved a date into the future and then back to the original day. The dates matched again, so the
   alert stayed hidden, although the brief says it returns when the due date changes. Now a trigger deletes the dismissals on
   every due date change. It is a trigger so that no future way of changing a date can forget it.
+
+## Decision 6: Bulk changes save each task separately
+
+- **Chose:** Each task succeeds or fails alone, and rejected tasks are tried again while others are still succeeding.
+- **Rejected:** One transaction for the whole batch. Also a single pass in the order selected.
+- **Why:** The brief asks for a result per task, so all-or-nothing is out. A single pass has a subtle flaw: select a task and
+  its blocker, move both to Done, and the result depends on which was ticked first. Trying again removes that.
+
+## Decision 7: "Today" belongs to the company, not the server
+
+- **Chose:** One time zone setting, `Asia/Kolkata` by default, used for overdue tasks and weekly totals.
+- **Rejected:** The server's own clock, which is usually UTC on a host.
+- **Why:** In India, UTC is still on yesterday's date until 5:30 in the morning, so overdue tasks would appear late. A task
+  due today is not overdue until tomorrow. A company with offices in several time zones would need something better.

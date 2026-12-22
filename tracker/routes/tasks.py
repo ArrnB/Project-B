@@ -3,6 +3,7 @@ from flask import Blueprint, Response, g, jsonify, request
 from ..auth import require_manager, require_user
 from ..db import get_db
 from ..services import tasks
+from ..services.bulk import apply_to_many
 from ..services.task_list import export_csv, list_tasks
 from . import json_body
 
@@ -20,6 +21,11 @@ def export():
     # The leading mark tells Excel that the file is UTF-8.
     content = "\ufeff" + export_csv(get_db(), g.user, request.args)
     return Response(content, mimetype="text/csv", headers={"Content-Disposition": "attachment; filename=tasks.csv"})
+
+
+@blueprint.post("/bulk")
+def bulk():
+    return jsonify(apply_to_many(get_db(), g.user, json_body()))
 
 
 @blueprint.post("")

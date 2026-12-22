@@ -41,6 +41,30 @@ def test_sorting_puts_tasks_without_a_due_date_last_and_ranks_priority(world):
     assert titles(world.member, "?sort=priority") == ["sooner", "none", "later"]
 
 
+def test_a_bulk_move_reports_success_and_refusal_per_task(world):
+    ready, started = world.create_task(), world.create_task()
+    world.move(world.member, started["id"], "in_progress")
+    body = world.member.call("POST", "/tasks/bulk", {
+        "task_ids": [ready["id"], started["id"], 9999],
+        "action": {"type": "status", "to": "in_progress"},
+    }).body
+    assert (body["succeeded"], body["rejected"]) == (1, 2)
+    assert [result["ok"] for result in body["results"]] == [True, False, False]
+    assert "already In Progress" in body["results"][1]["reason"]
+
+
+def test_finishing_a_blocker_and_its_dependent_in_one_bulk_move_works_in_any_order(world):
+    blocker = world.create_task()
+    dependent = world.create_task(blocker_ids=[blocker["id"]])
+    for task in (blocker, dependent):
+        world.move(world.member, task["id"], "in_progress", "in_review")
+    body = world.member.call("POST", "/tasks/bulk", {
+        "task_ids": [dependent["id"], blocker["id"]],
+        "action": {"type": "status", "to": "done"},
+    }).body
+    assert body["succeeded"] == 2
+
+
 def test_csv_export_follows_the_filter_and_neutralises_formulas(world):
     world.create_task(title='=HYPERLINK("bad")', priority="high")
     world.create_task(title="Not exported", priority="low")
