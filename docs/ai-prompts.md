@@ -118,3 +118,21 @@ E       assert 0 == 1
 > Delete the dismissals whenever due_date really changes, and do it in the database so no code path can skip it.
 
 That gave the trigger I use now (Decision 5).
+
+## Search and filters
+
+### Prompt
+
+> Write GET /api/tasks as a Flask route with a plain service function behind it: search in title and description, filter by
+> project, status, assignee, priority and overdue, sort by due date, priority or last update, 25 per page with the total
+> count. Everything in SQL. The CSV export has to use the same filter function. Only allow sort values from a fixed list.
+> What input could break the search?
+
+### What you got
+
+`task_list.py`. For the last question it pointed out that `%` and `_` are wildcards in a SQL search, and that a spreadsheet can
+run a cell starting with `=` as a formula.
+
+### What you corrected
+
+Nothing, but I turned both warnings into tests: searching for `%` and exporting a title that starts with `=`.

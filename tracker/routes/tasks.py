@@ -1,12 +1,18 @@
-from flask import Blueprint, g, jsonify
+from flask import Blueprint, g, jsonify, request
 
 from ..auth import require_manager, require_user
 from ..db import get_db
 from ..services import tasks
+from ..services.task_list import list_tasks
 from . import json_body
 
 blueprint = Blueprint("tasks_api", __name__, url_prefix="/api/tasks")
 blueprint.before_request(require_user)
+
+
+@blueprint.get("")
+def index():
+    return jsonify(list_tasks(get_db(), g.user, request.args))
 
 
 @blueprint.post("")
