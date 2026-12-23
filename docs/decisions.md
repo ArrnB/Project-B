@@ -76,3 +76,12 @@
 - **Why:** The whole project stays in one language, with one thing to run and nothing to build. The cost is comfort: every
   action loads a page, filters need an Apply button, and "select all" is a link. The JSON API stays, because the tests use
   it and it proves the rules do not depend on the pages.
+
+## Decision 10: Host on PythonAnywhere, not Render
+
+- **Chose:** One PythonAnywhere web app, keeping the SQLite file on its disk.
+- **Rejected:** Render, my first plan. Also moving to hosted Postgres just for the demo.
+- **Why:** Render's free disk is wiped on every restart, so reviewers' changes would vanish and the demo would have to be
+  seeded on each start. Its free service also sleeps when idle, so the first visit can wait about a minute, which a reviewer
+  could read as a broken link. PythonAnywhere keeps the disk and does not sleep, so the hosted copy behaves like a local one,
+  and no code changed. The cost is a monthly renewal of the free plan and a small daily CPU limit, both fine for a review.

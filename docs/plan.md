@@ -2,14 +2,14 @@
 
 ## How did you break the work into sessions?
 
-I have four days, Monday 21 to Thursday 24 December, at about three hours a day.
+I had four days, Monday 21 to Thursday 24 December, and planned about three hours a day, with hosting on Thursday. Something
+came up that meant I had to finish a day early, so Wednesday ran long and took the hosting as well.
 
 | Day | Goal for the day | Finished when |
 |-----|------------------|---------------|
 | 1. Mon | Database, sign-in, roles, projects, tasks, status rules, timeline | Tests prove a member cannot do manager things and illegal moves are refused |
 | 2. Tue | Alerts, search, filters, bulk changes, CSV, dashboard numbers | Every goal works through the API, with tests |
-| 3. Wed | All the screens, demo data, checking in a browser, fixes, documents | Every goal can be done with a mouse, and a clean copy runs from my written steps |
-| 4. Thu | Hosting | The app is reachable at a public address with demo data |
+| 3. Wed | All the screens, demo data, checking in a browser, fixes, documents, hosting | Every goal can be done with a mouse, a clean copy runs from my written steps, and the app is reachable at a public address |
 
 ## What order did you build in, and why that order?
 
@@ -36,8 +36,8 @@ changes, I have to change both.
 | 3 | Screens | 3 h | 3.5 h | The task list has far more moving parts than any other page |
 | 3 | Demo data, checking, fixes | 1.5 h | 1.75 h | Bugs that only show on a phone or with real data |
 | 3 | Documents, measuring | 1 h | 1.25 h | The dashboard is the slowest part, not search |
-| 4 | Hosting | 0.5 h | | Not done yet |
-| | **Total** | **12 h** | **12.75 h so far** | |
+| 3 | Hosting | 0.5 h | 1.5 h | My first choice, Render, wipes its disk on restart, so I switched hosts (Decision 10) |
+| | **Total** | **12 h** | **14.25 h** | |
 
 ## What did you cut when you ran short?
 

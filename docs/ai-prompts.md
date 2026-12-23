@@ -190,7 +190,9 @@ removed.
 ### What you corrected
 
 It wanted to fix this in the page code. I moved the fix into `validate.text`, so every way in stores the same kind of line
-break. The test saves the same form twice and expects no new timeline entry.
+break. My first test saved the same form twice and expected no new timeline entry. Later I noticed it would pass even
+without the fix, because both saves came from the form. The second test writes the text through the API, saves the form, and
+fails without the fix.
 
 ## Demo data (this one also came out wrong)
 
@@ -239,3 +241,27 @@ Both are fixed in the styles. I also removed the misleading "Due this week" link
 ### What you corrected
 
 My own assumption. I had written that search would be the slowest. It is the dashboard.
+
+## Choosing a host
+
+### Prompt
+
+> Recommend how I should host this so its link can be shared. Free tiers only. The data should not disappear between visits.
+
+### What you got
+
+A comparison of Render and PythonAnywhere. Render's free disk is wiped on restart, so SQLite would lose every change.
+PythonAnywhere keeps its disk and runs a Flask app as it is.
+
+### What you corrected
+
+My own plan. I had picked Render because the brief names it, without checking what happens to the file.
+
+### Follow-up prompt
+
+> Render's free service also goes to sleep when nobody uses it, and the first visit after that can take about a minute. A
+> reviewer opening my link would see nothing happen and might think it is broken. Does PythonAnywhere have the same wait?
+
+It does not: a free PythonAnywhere web app stays awake, and only has to be renewed once a month. That settled it. I switched
+to PythonAnywhere (Decision 10), tested the production settings locally first, then checked every page and role on the live
+site.

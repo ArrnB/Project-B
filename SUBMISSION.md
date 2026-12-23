@@ -3,7 +3,7 @@
 ## Links
 
 - **GitHub repository:** https://github.com/ArrnB/Project-B
-- **Live application:** not deployed yet. Hosting is planned for day 4.
+- **Live application:** https://arrnb.pythonanywhere.com (sign in with any demo account below)
 
 ## Notes for the reviewer
 
@@ -23,9 +23,17 @@ Then open http://localhost:4000. Run the tests with `python -m pytest`. On Windo
 - To change the port or time zone, copy `.env.example` to `.env`.
 - To add a person: `NEW_PASSWORD=... python -m scripts.add_user "Full Name" name@example.com member`.
 
-**Hosting.** Not deployed yet. It is the plan for day 4. I intend to use one Render web service,
-because one Python process serves both the pages and the API. Render's free disk is wiped on restart, so SQLite there would
-only suit a demo that is seeded on every start. For real use I would move to a hosted Postgres database first.
+**Hosting.** The live copy runs on PythonAnywhere's free plan, as one Python web app that serves both the pages and the API.
+Its disk is kept between restarts, so the SQLite file and any changes you make stay there (Decision 10). It does not sleep
+when idle. The free plan has to be renewed once a month from the Web tab, so if the link is ever down, that is the reason.
+The server keeps its own copy of Flask in a `vendor` folder, so commands run there need one extra setting. In a
+PythonAnywhere Bash console:
+
+```sh
+cd ~/Project-B && export PYTHONPATH=vendor
+rm -rf data && python3.11 -m scripts.seed      # reset the demo data, then press Reload on the Web tab
+NEW_PASSWORD=... python3.11 -m scripts.add_user "Full Name" name@example.com member      # add a person
+```
 
 ## Demo credentials
 
@@ -43,7 +51,7 @@ only suit a demo that is seeded on every start. For real use I would move to a h
 | Frontend | Jinja templates and plain CSS | Flask renders the pages, so there is no JavaScript and nothing to build. |
 | Backend | Python with Flask | My strongest language, and Flask is small enough that I can explain every line. My first idea was Java. |
 | Database | SQLite | It comes with Python, and it still has real foreign keys, checks and triggers. |
-| Hosting | Planned: Render | Day 4. See the note above. |
+| Hosting | PythonAnywhere, free plan | Its disk survives restarts, so SQLite works as it does locally. See the note above. |
 
 ## Goal checklist
 
@@ -64,11 +72,11 @@ Stretch: circular blockers are refused across chains of any length.
 
 ## How much time did you actually spend?
 
-12 hours 45 minutes so far, over three days. Hosting on day 4 is still to come. The daily split is in `docs/plan.md`.
+14 hours 15 minutes, over three days. The daily split is in `docs/plan.md`.
 
 ## What would you do next, with another 12 hours?
 
-1. Move from SQLite to Postgres so data survives restarts.
+1. Move from SQLite to Postgres, so more than one server can share the data.
 2. Limit repeated sign-in attempts. Nothing slows down password guessing today.
 3. Add a People screen so managers can add staff and reset passwords.
 4. Warn when two people edit the same task. Today the last save wins, although the timeline shows both changes.

@@ -24,9 +24,15 @@ is the only definition of legal status moves.
 
 ## Where does each piece run?
 
-Everything runs on one computer for now, in one Python process on port 4000. Waitress serves the Flask app, and Flask serves the
-pages, the stylesheet and the API. There is no separate frontend to build or host, and one address means the cookie works
-without any cross-site setup. Each request opens its own database connection and closes it at the end.
+Everything runs in one Python process, with the SQLite file on the same machine.
+
+- **On my computer:** `python -m tracker` starts Waitress on port 4000, and Flask serves the pages, the stylesheet and the API.
+- **Live, at https://arrnb.pythonanywhere.com:** PythonAnywhere's own web server loads the same Flask app through a short WSGI
+  file, serves the stylesheet directly, and forces HTTPS. The database file sits on its disk, which survives restarts.
+  `APP_ENV=production` in the server's `.env` makes the sign-in cookie HTTPS-only.
+
+There is no separate frontend to build or host, and one address means the cookie works without any cross-site setup. Each
+request opens its own database connection and closes it at the end.
 
 ## What is the request path for one representative user action, end to end?
 
