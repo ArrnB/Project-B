@@ -112,3 +112,10 @@ def test_a_manager_can_run_a_project_from_the_pages(world):
     assert submit(world.member, f"/tasks/{task['id']}/delete").status_code == 403
     assert submit(world.manager, f"/tasks/{task['id']}/delete").status_code == 200
     open_page(world.manager, f"/tasks/{task['id']}", status=404)
+
+
+def test_saving_a_form_does_not_record_an_edit_to_text_that_came_from_the_api(world):
+    task = world.create_task(title="Two lines", description="one\ntwo")
+    before = len(world.member.get(f"/tasks/{task['id']}")["timeline"])
+    submit(world.member, f"/tasks/{task['id']}/edit", title="Two lines", description="one\r\ntwo", priority="medium")
+    assert len(world.member.get(f"/tasks/{task['id']}")["timeline"]) == before
