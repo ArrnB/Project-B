@@ -61,3 +61,18 @@
 - **Rejected:** The server's own clock, which is usually UTC on a host.
 - **Why:** In India, UTC is still on yesterday's date until 5:30 in the morning, so overdue tasks would appear late. A task
   due today is not overdue until tomorrow. A company with offices in several time zones would need something better.
+
+## Decision 8: The screens never decide what is legal
+
+- **Chose:** The server works out `allowed_moves` for each task, and the template draws one button per move.
+- **Rejected:** Repeating the status rules inside the templates.
+- **Why:** Two copies of a rule drift apart. The bulk menu is the exception: it offers all five statuses, because the legal
+  ones differ per task, and the report explains each refusal.
+
+## Decision 9: Pages made on the server, with no JavaScript
+
+- **Chose:** Jinja templates with ordinary forms and links.
+- **Rejected:** A separate React app that talks to the JSON API.
+- **Why:** The whole project stays in one language, with one thing to run and nothing to build. The cost is comfort: every
+  action loads a page, filters need an Apply button, and "select all" is a link. The JSON API stays, because the tests use
+  it and it proves the rules do not depend on the pages.

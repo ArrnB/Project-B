@@ -151,3 +151,91 @@ A loop over the tasks. It admitted that the last question depended on the order.
 ### What you corrected
 
 I asked it to try rejected tasks again as long as others still succeed. My test selects them in the awkward order.
+
+# Day 3
+
+## Screens
+
+### Prompt
+
+> Build Jinja pages for this Flask app [pasted services and routes]: sign in, dashboard, projects, project, task list, task,
+> alerts. Plain CSS and no JavaScript. The pages must call the same service functions as the API. Never work out in a
+> template whether a status move is legal, use allowed_moves. Keep the filters in the URL. The same list template must work
+> for all tasks, my tasks and a single project.
+
+### What you got
+
+`routes/pages.py` and the templates, with one `_task_list.html` that takes the fixed filters from the page.
+
+### What you corrected
+
+I went through the brief goal by goal and did each one with the mouse. Things I noticed but left until the demo data was in:
+
+- The dashboard tile "Due this week" links to a list of every task, so the numbers do not match.
+- The app looks empty without data, so I cannot judge the dashboard yet.
+
+## Edits that nobody made
+
+### Prompt
+
+> Browsers send line breaks in a form as \r\n, but the API stores whatever it is given, usually \n. If I open a task with a
+> two-line description and press Save without changing anything, what ends up in the timeline? Show me the smallest fix and
+> a test.
+
+### What you got
+
+It confirmed the problem: the timeline would record a description change that nobody made, and history here can never be
+removed.
+
+### What you corrected
+
+It wanted to fix this in the page code. I moved the fix into `validate.text`, so every way in stores the same kind of line
+break. The test saves the same form twice and expects no new timeline entry.
+
+## Demo data (this one also came out wrong)
+
+### Prompt
+
+> Write a seed script for a services company: two managers, five members, five projects, one archived. Overdue, blocked and
+> finished tasks over eight weeks. Create everything through my real services so the timelines are genuine, and move the clock
+> with unittest.mock so they look old.
+
+### What you got
+
+A script that ran without errors.
+
+### What you corrected
+
+I opened the app and read the list as a manager would. Every unfinished task had last moved today, even one created 26 days
+ago, because the script used "0 days ago" when I gave no day. It now picks a sensible earlier day.
+
+## Looking for things that mislead people
+
+### Prompt
+
+> Here are screenshots of the dashboard on a laptop and on a phone. What would confuse someone who has never seen this app?
+> Only list problems you can point at.
+
+### What you got
+
+On the phone, the weekly bars did not start from the same line, because some date labels took two lines. The menu was also
+squeezed into a narrow column.
+
+### What you corrected
+
+Both are fixed in the styles. I also removed the misleading "Due this week" link I had noted earlier.
+
+## Measuring instead of guessing
+
+### Prompt
+
+> Write a script that fills an in-memory database with 12 projects and 120,000 tasks and times the dashboard, search, first
+> page and alerts using my real functions.
+
+### What you got
+
+`scripts/measure.py`.
+
+### What you corrected
+
+My own assumption. I had written that search would be the slowest. It is the dashboard.

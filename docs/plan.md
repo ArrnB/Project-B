@@ -8,8 +8,8 @@ I have four days, Monday 21 to Thursday 24 December, at about three hours a day.
 |-----|------------------|---------------|
 | 1. Mon | Database, sign-in, roles, projects, tasks, status rules, timeline | Tests prove a member cannot do manager things and illegal moves are refused |
 | 2. Tue | Alerts, search, filters, bulk changes, CSV, dashboard numbers | Every goal works through the API, with tests |
-| 3. Wed | All the screens | Every goal can be done with a mouse |
-| 4. Thu | Demo data, checking in a browser, fixes, documents, hosting | A clean copy runs from my written steps |
+| 3. Wed | All the screens, demo data, checking in a browser, fixes, documents | Every goal can be done with a mouse, and a clean copy runs from my written steps |
+| 4. Thu | Hosting | The app is reachable at a public address with demo data |
 
 ## What order did you build in, and why that order?
 
@@ -22,6 +22,8 @@ changes, I have to change both.
 4. **Alerts.** They only need tasks and due dates.
 5. **Search before bulk and CSV.** The export uses the same filter code, so it always matches the list.
 6. **Dashboard last on the server.** It only reads what the other parts create.
+7. **Screens.** By now the API had stopped changing.
+8. **Demo data near the end.** It is created through the real services, so it also tests them.
 
 ## What did you estimate versus what it actually took?
 
@@ -31,7 +33,17 @@ changes, I have to change both.
 | 1 | Tasks, status rules, timeline | 1.5 h | 1.75 h | The tests were painfully slow. One SQLite setting fixed it the same evening |
 | 2 | Alerts | 0.5 h | 1 h | My first design failed its test, so I replaced it (Decision 5) |
 | 2 | Search, bulk, CSV, dashboard | 2.5 h | 2.25 h | Finishing a task and its blocker together depended on the order |
+| 3 | Screens | 3 h | 3.5 h | The task list has far more moving parts than any other page |
+| 3 | Demo data, checking, fixes | 1.5 h | 1.75 h | Bugs that only show on a phone or with real data |
+| 3 | Documents, measuring | 1 h | 1.25 h | The dashboard is the slowest part, not search |
+| 4 | Hosting | 0.5 h | | Not done yet |
+| | **Total** | **12 h** | **12.75 h so far** | |
 
 ## What did you cut when you ran short?
 
-Nothing yet, but I decided not to build a screen for adding people. A command does it.
+In this order:
+
+1. **Every stretch idea except circular blockers.** I kept that one because two tasks waiting on each other could never finish.
+2. **A People screen.** A command adds people instead.
+3. **Selecting tasks across several pages.** Selection covers one page of 25.
+4. **Tests in a real browser.** Mine check the HTML the server returns. I looked at the screens by hand.

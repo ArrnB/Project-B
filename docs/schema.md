@@ -125,4 +125,20 @@ server has a bug.
 
 ## What would break first if this had 100x the data?
 
-Not measured yet. My guess is text search, because it has to read every title and description. I will test it on day 4.
+My guess on day 1 was text search. I measured it with `python -m scripts.measure`, which fills 12 projects with **120,000
+tasks**, and I was wrong. The middle of three runs on my machine:
+
+| Action | Time |
+|--------|------|
+| Dashboard | 949 ms |
+| Text search | 310 ms |
+| First page of all tasks | 182 ms |
+| Alerts | 110 ms |
+
+The **dashboard** breaks first, and every manager opens it first. Waitress uses four threads, so four slow dashboards at
+once would leave everyone else waiting. In order, I would:
+
+1. Combine the eight weekly queries into one, and cache the dashboard for a minute.
+2. Page the alerts. The alerts page would list all 15,000 of them, and the menu badge counts them on every page.
+3. Add a full-text index, so search no longer reads every description.
+4. Move to Postgres, so several servers can share the work and writes no longer queue behind each other.

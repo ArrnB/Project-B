@@ -1,46 +1,84 @@
 # Submission
 
-Work in progress, end of day 2 of 4. I update this file every evening.
-
 ## Links
 
-- **GitHub repository:** to be added
-- **Live application:** to be added
+- **GitHub repository:** https://github.com/ArrnB/Project-B
+- **Live application:** not deployed yet. Hosting is planned for day 4.
 
 ## Notes for the reviewer
 
-There are no screens yet, only the server. You need Python 3.11 or newer.
+You need Python 3.11 or newer. From the project folder:
 
 ```sh
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-python -m pytest
-NEW_PASSWORD=practice-pass python -m scripts.add_user "Meera Nair" meera@demo.test manager
+python -m scripts.seed
 python -m tracker
 ```
 
-The API is then at http://localhost:4000/api.
+Then open http://localhost:4000. Run the tests with `python -m pytest`. On Windows, activate with
+`.venv\Scripts\activate` instead.
+
+- To reset the demo data, stop the server, delete the `data` folder and run `python -m scripts.seed` again.
+- To change the port or time zone, copy `.env.example` to `.env`.
+- To add a person: `NEW_PASSWORD=... python -m scripts.add_user "Full Name" name@example.com member`.
+
+**Hosting.** Not deployed yet. It is the plan for day 4. I intend to use one Render web service,
+because one Python process serves both the pages and the API. Render's free disk is wiped on restart, so SQLite there would
+only suit a demo that is seeded on every start. For real use I would move to a hosted Postgres database first.
+
+## Demo credentials
+
+| Role | Email | Password |
+|------|-------|----------|
+| Manager | meera@demo.test | demo-pass-2026 |
+| Manager | daniel@demo.test | demo-pass-2026 |
+| Member, on three projects | rohan@demo.test | demo-pass-2026 |
+| Member, on no projects | ishaan@demo.test | demo-pass-2026 |
 
 ## Stack
 
 | Layer | What you used | Why |
 |-------|---------------|-----|
-| Frontend | Planned: Jinja templates | Flask renders them, so the screens stay in the same Python project. |
+| Frontend | Jinja templates and plain CSS | Flask renders the pages, so there is no JavaScript and nothing to build. |
 | Backend | Python with Flask | My strongest language, and Flask is small enough that I can explain every line. My first idea was Java. |
 | Database | SQLite | It comes with Python, and it still has real foreign keys, checks and triggers. |
-| Hosting | Not decided | Day 4 |
+| Hosting | Planned: Render | Day 4. See the note above. |
 
 ## Goal checklist
 
 | # | Goal | Status | Notes |
 |---|------|--------|-------|
-| 1 | Accounts and roles | Server done | Role checks are on the server. People are added with a command, not a screen. |
-| 2 | Projects | Server done | Archived projects are read-only until restored. |
-| 3 | Tasks inside projects | Server done | Deleted tasks are hidden, not erased, so their history survives. |
-| 4 | Task lifecycle | Server done | Only the moves named in the brief. In Review cannot go back to In Progress. |
-| 5 | Assignment | Server done | The database also refuses an assignee who is not on the project. |
-| 6 | Finding things | Server done | Search, filters, sorting and paging all run in SQL. |
-| 7 | Bulk changes and CSV | Server done | Up to 200 tasks per request. |
-| 8 | Dashboard | Server done | Weeks run Monday to Sunday in the company time zone. |
-| 9 | Permanent history | Server done | Database triggers refuse any edit or delete of a timeline entry. |
-| 10 | Overdue alerts | Server done | Dismissing hides an alert only for the person who dismissed it. |
+| 1 | Accounts and roles | Done | Role checks are on the server. People are added with a command, not a screen. |
+| 2 | Projects | Done | Archived projects are read-only until restored. |
+| 3 | Tasks inside projects | Done | Deleted tasks are hidden, not erased, so their history survives. |
+| 4 | Task lifecycle | Done | Only the moves named in the brief. In Review cannot go back to In Progress. |
+| 5 | Assignment | Done | The database also refuses an assignee who is not on the project. |
+| 6 | Finding things | Done | Search, filters, sorting and paging all run in SQL. 25 tasks per page. |
+| 7 | Bulk changes and CSV | Done | Up to 200 tasks per request. The screen selects one page at a time. |
+| 8 | Dashboard | Done | Weeks run Monday to Sunday in the company time zone. |
+| 9 | Permanent history | Done | Database triggers refuse any edit or delete of a timeline entry. |
+| 10 | Overdue alerts | Done | Dismissing hides an alert only for the person who dismissed it. |
+
+Stretch: circular blockers are refused across chains of any length.
+
+## How much time did you actually spend?
+
+12 hours 45 minutes so far, over three days. Hosting on day 4 is still to come. The daily split is in `docs/plan.md`.
+
+## What would you do next, with another 12 hours?
+
+1. Move from SQLite to Postgres so data survives restarts.
+2. Limit repeated sign-in attempts. Nothing slows down password guessing today.
+3. Add a People screen so managers can add staff and reset passwords.
+4. Warn when two people edit the same task. Today the last save wins, although the timeline shows both changes.
+5. Write browser tests. My tests check the rules and the HTML the server returns, but no test drives a real browser.
+
+## What are you least happy with in this codebase, and why?
+
+Every action loads a whole new page. It is simple and never shows old data, but dismissing one alert rebuilds the full list, and
+choosing a filter needs a press of Apply. The blocker picker also lists every unfinished task in the project. All of this is
+fine at this size and clumsy at a larger one.
+
+I am also unsure about not letting a task go from In Review back to In Progress. The brief says any other jump must be
+rejected, so I followed it, but real reviewers send work back all the time. I would ask the client.
