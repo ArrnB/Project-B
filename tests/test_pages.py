@@ -47,6 +47,20 @@ def test_a_task_page_offers_only_legal_moves(world):
     assert "cannot move from Backlog to Done" in refused.text
 
 
+def test_a_task_can_be_created_and_edited_without_false_history(world):
+    new = f"/projects/{world.project['id']}/tasks/new"
+    refused = submit(world.member, new, title="Kept text", due_date="nonsense", priority="low")
+    assert refused.status_code == 400
+    assert "Kept text" in refused.text
+
+    fields = {"title": "Two lines", "description": "one\r\ntwo", "priority": "low", "assignee_ids": [world.member.id]}
+    assert submit(world.member, new, **fields).status_code == 200
+    task = world.member.get("/tasks")["items"][0]
+    before = len(world.member.get(f"/tasks/{task['id']}")["timeline"])
+    submit(world.member, f"/tasks/{task['id']}/edit", **fields)
+    assert len(world.member.get(f"/tasks/{task['id']}")["timeline"]) == before
+
+
 def test_a_bulk_change_keeps_the_filters_and_explains_refusals(world):
     ready, started = world.create_task(priority="high"), world.create_task(priority="high")
     world.create_task(title="Filtered out", priority="low")

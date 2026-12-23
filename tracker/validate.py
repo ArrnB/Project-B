@@ -12,7 +12,8 @@ def text(value, label, max_length=200, required=True):
         value = ""
     if not isinstance(value, str):
         raise bad_request(f"{label} must be text.")
-    value = value.strip()
+    # Browsers send form line breaks as \r\n. Storing one style stops unchanged text looking edited.
+    value = value.replace("\r\n", "\n").strip()
     if required and not value:
         raise bad_request(f"{label} is required.")
     if len(value) > max_length:
