@@ -1,0 +1,22 @@
+{% macro status_pill(status) %}<span class="pill status-{{ status }}">{{ status_labels[status] }}</span>{% endmacro %}
+
+{% macro priority_label(priority) %}<span class="priority priority-{{ priority }}">{{ priority_labels[priority] }}</span>{% endmacro %}
+
+{% macro due_date(day, overdue=False) %}
+  {%- if day %}<span class="{{ 'overdue' if overdue }}">{{ day | long_date }}{{ " (overdue)" if overdue }}</span>
+  {%- else %}<span class="muted">None</span>{% endif %}
+{%- endmacro %}
+
+{% macro error_message(message) %}{% if message %}<p class="error" role="alert">{{ message }}</p>{% endif %}{% endmacro %}
+
+{% macro options(labels, selected=None) %}
+  {% for value, label in labels.items() %}
+    <option value="{{ value }}" {{ "selected" if value == selected }}>{{ label }}</option>
+  {% endfor %}
+{% endmacro %}
+
+{% macro record_options(records, selected=None) %}
+  {% for record in records %}
+    <option value="{{ record.id }}" {{ "selected" if record.id | string == selected | string }}>{{ record.name }}</option>
+  {% endfor %}
+{% endmacro %}

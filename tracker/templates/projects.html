@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Projects{% endblock %}
+{% block content %}
+  <div class="split">
+    <h1>{{ "Archived projects" if archived else "Projects" }}</h1>
+    <div class="row">
+      {% if archived %}
+        <a class="button" href="{{ url_for('pages.project_index') }}">Show active</a>
+      {% else %}
+        <a class="button" href="{{ url_for('pages.project_index', archived='true') }}">Show archived</a>
+      {% endif %}
+      {% if is_manager %}<a class="button primary" href="{{ url_for('pages.new_project') }}">New project</a>{% endif %}
+    </div>
+  </div>
+  {% if not projects %}
+    <p class="empty">{{ "No archived projects." if archived else "You are not on any active projects." }}</p>
+  {% endif %}
+  <ul class="cards grid">
+    {% for project in projects %}
+      <li class="panel">
+        <small>{{ project.key }}</small>
+        <h2><a href="{{ url_for('pages.project', project_id=project.id) }}">{{ project.name }}</a></h2>
+        <p class="muted">{{ project.description }}</p>
+        <p>{{ project.open_count }} open of {{ project.task_count }} tasks</p>
+        <small>Owner {{ project.owner_name }}, {{ project.member_count }} on the team</small>
+      </li>
+    {% endfor %}
+  </ul>
+{% endblock %}

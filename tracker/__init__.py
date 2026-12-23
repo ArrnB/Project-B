@@ -1,11 +1,11 @@
-from flask import Flask, jsonify
+from flask import Flask, jsonify, render_template, request
 from werkzeug.exceptions import HTTPException
 from werkzeug.routing import IntegerConverter
 
 from . import config
 from .db import close_db, open_database
 from .errors import AppError
-from .routes import alerts, dashboard, projects, session, tasks, users
+from .routes import alerts, dashboard, pages, projects, session, tasks, users
 from .validate import MAX_ID
 
 
@@ -24,7 +24,7 @@ def create_app(db_file=None):
     open_database(app.config["DB_FILE"]).close()
     app.teardown_appcontext(close_db)
 
-    for module in (session, users, projects, tasks, alerts, dashboard):
+    for module in (session, users, projects, tasks, alerts, dashboard, pages):
         app.register_blueprint(module.blueprint)
     app.register_error_handler(AppError, lambda error: error_response(error.status, error.message))
     app.register_error_handler(HTTPException, handle_http_error)
@@ -44,4 +44,6 @@ def handle_http_error(error):
 
 
 def error_response(status, message):
-    return jsonify(error=message), status
+    if request.path.startswith("/api/"):
+        return jsonify(error=message), status
+    return render_template("error.html", message=message), status

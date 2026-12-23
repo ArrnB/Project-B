@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% import "_ui.html" as ui with context %}
+{% block title %}Overdue alerts{% endblock %}
+{% block content %}
+  <h1>Overdue alerts</h1>
+  <p class="muted">You can dismiss alerts for tasks assigned to you. An alert returns if the task's due date changes.</p>
+  {% if not alerts %}<p class="empty">Nothing is overdue.</p>{% endif %}
+  <ul class="cards">
+    {% for alert in alerts %}
+      <li class="panel alert">
+        <div>
+          <a href="{{ url_for('pages.task', task_id=alert.id) }}">{{ alert.title }}</a>
+          <small>{{ alert.ref }}, {{ alert.project_name }}</small>
+        </div>
+        <span class="overdue">
+          {{ alert.days_late }} {{ "day" if alert.days_late == 1 else "days" }} late (due {{ alert.due_date | long_date }})
+        </span>
+        {{ ui.status_pill(alert.status) }}
+        {{ ui.priority_label(alert.priority) }}
+        {% if alert.can_dismiss %}
+          <form method="post" action="{{ url_for('pages.dismiss', task_id=alert.id) }}"><button>Dismiss</button></form>
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+{% endblock %}

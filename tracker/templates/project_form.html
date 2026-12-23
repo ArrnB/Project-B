@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% import "_ui.html" as ui with context %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+  <form class="panel stack form-page" method="post">
+    <h1>{{ heading }}</h1>
+    <div class="row">
+      <label class="field"><span>Key</span>
+        <input name="key" required maxlength="6" placeholder="WEB" value="{{ values.key }}"></label>
+      <label class="field"><span>Name</span>
+        <input name="name" required maxlength="120" value="{{ values.name }}"></label>
+    </div>
+    <label class="field"><span>Description</span>
+      <textarea name="description" rows="3">
+{{ values.description }}</textarea></label>
+    <label class="field"><span>Owner</span>
+      <select name="owner_id" required>
+        <option value="">Choose a person</option>
+        {{ ui.record_options(people, values.owner_id) }}
+      </select></label>
+    {{ ui.error_message(error) }}
+    <div class="row">
+      <button class="primary">Save</button>
+      <a class="button" href="{{ cancel_url }}">Cancel</a>
+    </div>
+  </form>
+{% endblock %}

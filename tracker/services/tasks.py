@@ -34,6 +34,17 @@ def get_task_with_timeline(db, user, task_id):
     return {**get_task(db, user, task_id), "timeline": list_events(db, task_id)}
 
 
+def list_blocker_choices(db, project_id, task=None):
+    """Unfinished tasks in a project the caller may see, plus the given task's current blockers."""
+    current = {blocker["id"] for blocker in task["blockers"]} if task else set()
+    rows = db.execute("""
+        SELECT t.id, p.key || '-' || t.number AS ref, t.title, t.status
+        FROM tasks t JOIN projects p ON p.id = t.project_id
+        WHERE t.project_id = ? AND t.deleted_at IS NULL ORDER BY t.number""", (project_id,)).fetchall()
+    return [row for row in rows
+            if row["id"] in current or (row["status"] != "done" and (task is None or row["id"] != task["id"]))]
+
+
 def create_task(db, user, data):
     project_id = check.parse_id(data.get("project_id"), "Project")
     fields = {

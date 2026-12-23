@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% macro bar_row(label, count, largest, url, note="") %}
+  <li>
+    <a href="{{ url }}">{{ label }}</a>
+    <span class="track"><span class="bar" style="width: {{ count / largest * 100 }}%"></span></span>
+    <strong>{{ count }}</strong>
+    {% if note %}<small>{{ note }}</small>{% endif %}
+  </li>
+{% endmacro %}
+
+{% macro workload_note(person) %}
+  {%- if person.open == 0 %}No open tasks
+  {%- else %}{{ person.projects }} {{ "project" if person.projects == 1 else "projects" }}
+    {%- if person.overdue %}, {{ person.overdue }} overdue{% endif %}
+  {%- endif %}
+{%- endmacro %}
+
+{% block content %}
+  <h1>Dashboard</h1>
+  <div class="tiles">
+    <a class="panel tile" href="{{ url_for('pages.all_tasks') }}">
+      <span>Open tasks</span><strong>{{ data.headline.open }}</strong></a>
+    <a class="panel tile {{ 'warn' if data.headline.overdue }}" href="{{ url_for('pages.all_tasks', overdue='true', order='due:asc') }}">
+      <span>Overdue tasks</span><strong>{{ data.headline.overdue }}</strong></a>
+    <a class="panel tile" href="{{ url_for('pages.all_tasks', order='due:asc') }}">
+      <span>Due this week</span><strong>{{ data.headline.due_this_week }}</strong></a>
+    <a class="panel tile" href="{{ url_for('pages.all_tasks', status='done') }}">
+      <span>Completed this week</span><strong>{{ data.headline.completed_this_week }}</strong></a>
+  </div>
+  <div class="charts">
+    <section class="panel">
+      <h2>Tasks by status</h2>
+      {% set largest = [1, data.by_status | map(attribute="count") | max] | max %}
+      <ul class="bars">
+        {% for row in data.by_status %}
+          {{ bar_row(status_labels[row.status], row.count, largest, url_for("pages.all_tasks", status=row.status)) }}
+        {% endfor %}
+      </ul>
+    </section>
+    <section class="panel">
+      <h2>Open tasks by assignee</h2>
+      {% set largest = [1, data.by_assignee | map(attribute="open") | max] | max %}
+      <ul class="bars">
+        {% for person in data.by_assignee %}
+          {{ bar_row(person.name, person.open, largest,
+                     url_for("pages.all_tasks", assignee=person.user_id or "none"), workload_note(person)) }}
+        {% endfor %}
+      </ul>
+    </section>
+    <section class="panel wide">
+      <h2>Tasks completed per week</h2>
+      {% set largest = [1, data.completions | map(attribute="count") | max] | max %}
+      <ol class="columns">
+        {% for week in data.completions %}
+          <li title="Week of {{ week.week_start | short_date }}: {{ week.count }} completed">
+            <strong>{{ week.count }}</strong>
+            <span class="column" style="height: {{ week.count / largest * 140 }}px"></span>
+            <small>{{ "This week" if loop.last else week.week_start | short_date }}</small>
+          </li>
+        {% endfor %}
+      </ol>
+    </section>
+  </div>
+{% endblock %}

@@ -1,0 +1,115 @@
+{# The page that includes this file passes the values from task_list() in routes/pages.py. #}
+<form class="filters" method="get">
+  <input type="search" name="q" aria-label="Search titles and descriptions" placeholder="Search titles and descriptions" value="{{ query.q }}">
+  {% if "project" not in fixed %}
+    <select name="project" aria-label="Project">
+      <option value="">Any project</option>{{ ui.record_options(projects, query.project) }}
+    </select>
+  {% endif %}
+  <select name="status" aria-label="Status">
+    <option value="">Any status</option>{{ ui.options(status_labels, query.status) }}
+  </select>
+  {% if "assignee" not in fixed %}
+    <select name="assignee" aria-label="Assignee">
+      <option value="">Any assignee</option>
+      <option value="none" {{ "selected" if query.assignee == "none" }}>Unassigned</option>
+      {{ ui.record_options(people, query.assignee) }}
+    </select>
+  {% endif %}
+  <select name="priority" aria-label="Priority">
+    <option value="">Any priority</option>{{ ui.options(priority_labels, query.priority) }}
+  </select>
+  <select name="order" aria-label="Sort">{{ ui.options(order_labels, order) }}</select>
+  <label class="check">
+    <input type="checkbox" name="overdue" value="true" {{ "checked" if query.overdue == "true" }}> Overdue only
+  </label>
+  <div class="row">
+    <button class="primary">Apply</button>
+    <a class="button" href="{{ url_for(request.endpoint, **request.view_args) }}">Clear</a>
+  </div>
+</form>
+
+<div class="split">
+  <span>{{ listing.total }} {{ "task" if listing.total == 1 else "tasks" }} found</span>
+  <a class="button" href="{{ url_for('tasks_api.export', **query) }}">Export CSV</a>
+</div>
+
+{{ ui.error_message(bulk_error) }}
+{% if result %}
+  <section class="panel" role="status">
+    <div class="split">
+      <h2>{{ result.succeeded }} changed, {{ result.rejected }} rejected</h2>
+      <a href="{{ list_url() }}">Close</a>
+    </div>
+    <ul class="results">
+      {% for item in result.results %}
+        <li>
+          <strong class="{{ 'ok' if item.ok else 'overdue' }}">{{ "Changed" if item.ok else "Rejected" }}</strong>
+          {{ item.ref }} {{ item.title }}
+          {% if item.reason %}<div class="muted">{{ item.reason }}</div>{% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+{% endif %}
+
+{% if listing["items"] %}
+  <form class="bulk" method="post" action="{{ list_url() }}">
+    <div class="bulkbar">
+      <strong>With selected</strong>
+      <span class="group">
+        <select name="to" aria-label="New status">{{ ui.options(status_labels) }}</select>
+        <button name="change" value="status">Move</button>
+      </span>
+      <span class="group">
+        <select name="user_id" aria-label="Person">{{ ui.record_options(people) }}</select>
+        <button name="change" value="assign">Assign</button>
+        <button name="change" value="unassign">Unassign</button>
+      </span>
+      <span class="group">
+        <input type="date" name="due_date" aria-label="New due date">
+        <button name="change" value="due_date">Set due date</button>
+        <button name="change" value="clear_due_date">Clear due date</button>
+      </span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>
+              {% if select_all %}<a href="{{ list_url() }}">None</a>
+              {% else %}<a href="{{ list_url(select='all') }}" title="Select all tasks on this page">All</a>{% endif %}
+            </th>
+            <th>Task</th><th>Status</th><th>Priority</th><th>Assignees</th><th>Due</th><th>Updated</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for task in listing["items"] %}
+            <tr>
+              <td><input type="checkbox" name="task_ids" value="{{ task.id }}" aria-label="Select {{ task.ref }}" autocomplete="off" {{ "checked" if select_all }}></td>
+              <td class="task-cell">
+                <a href="{{ url_for('pages.task', task_id=task.id) }}">{{ task.title }}</a>
+                <small>{{ task.ref }}{% if "project" not in fixed %}, {{ task.project_name }}{% endif %}</small>
+              </td>
+              <td>{{ ui.status_pill(task.status) }}</td>
+              <td>{{ ui.priority_label(task.priority) }}</td>
+              <td>{{ task.assignees | map(attribute="name") | join(", ") or '<span class="muted">Nobody</span>' | safe }}</td>
+              <td>{{ ui.due_date(task.due_date, task.overdue) }}</td>
+              <td class="muted">{{ task.updated_at | local_time }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </form>
+{% else %}
+  <p class="empty">No tasks match. Clear a filter to see more.</p>
+{% endif %}
+
+{% if listing.pages > 1 %}
+  <div class="pager">
+    {% if listing.page > 1 %}<a class="button" href="{{ list_url(page=listing.page - 1) }}">Previous</a>{% endif %}
+    <span>Page {{ listing.page }} of {{ listing.pages }}</span>
+    {% if listing.page < listing.pages %}<a class="button" href="{{ list_url(page=listing.page + 1) }}">Next</a>{% endif %}
+  </div>
+{% endif %}

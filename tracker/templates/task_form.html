@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% import "_ui.html" as ui with context %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+  <form class="panel stack form-page" method="post">
+    <div>
+      <small>{{ project.name }}</small>
+      <h1>{{ heading }}</h1>
+    </div>
+    <label class="field"><span>Title</span>
+      <input name="title" required maxlength="200" value="{{ values.title }}"></label>
+    <label class="field"><span>Description</span>
+      <textarea name="description" rows="4">
+{{ values.description }}</textarea></label>
+    <div class="row">
+      <label class="field"><span>Priority</span>
+        <select name="priority">{{ ui.options(priority_labels, values.priority) }}</select></label>
+      <label class="field"><span>Due date</span>
+        <input type="date" name="due_date" value="{{ values.due_date or '' }}"></label>
+    </div>
+    <fieldset class="people">
+      <legend>Assignees</legend>
+      {% for person in project.members %}
+        <label><input type="checkbox" name="assignee_ids" value="{{ person.id }}" {{ "checked" if person.id in values.assignee_ids }}>
+          {{ person.name }}</label>
+      {% endfor %}
+    </fieldset>
+    <fieldset>
+      <legend>Blocked by</legend>
+      {% if not choices %}<p class="muted">This project has no other unfinished tasks.</p>{% endif %}
+      <div class="choices">
+        {% for choice in choices %}
+          <label><input type="checkbox" name="blocker_ids" value="{{ choice.id }}" {{ "checked" if choice.id in values.blocker_ids }}>
+            <span>{{ choice.ref }} {{ choice.title }}</span> {{ ui.status_pill(choice.status) }}</label>
+        {% endfor %}
+      </div>
+    </fieldset>
+    {{ ui.error_message(error) }}
+    <div class="row">
+      <button class="primary">Save</button>
+      <a class="button" href="{{ cancel_url }}">Cancel</a>
+    </div>
+  </form>
+{% endblock %}

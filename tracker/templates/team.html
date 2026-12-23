@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Project team{% endblock %}
+{% block content %}
+  <section class="panel stack form-page">
+    <h1>Team for {{ project.name }}</h1>
+    <p class="muted">Removing someone also unassigns them from this project's tasks.</p>
+    <ul class="team">
+      {% for person in people %}
+        <li>
+          <span>{{ person.name }}{{ " (owner)" if person.id == project.owner_id }}</span>
+          {% if person.id != project.owner_id %}
+            {% set on_team = person.id in member_ids %}
+            <form method="post" action="{{ url_for('pages.change_team', project_id=project.id, user_id=person.id) }}">
+              <button name="change" value="{{ 'remove' if on_team else 'add' }}" aria-label="{{ 'Remove' if on_team else 'Add' }} {{ person.name }}">
+                {{- "Remove" if on_team else "Add" }}</button>
+            </form>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+    <div><a class="button primary" href="{{ url_for('pages.project', project_id=project.id) }}">Done</a></div>
+  </section>
+{% endblock %}

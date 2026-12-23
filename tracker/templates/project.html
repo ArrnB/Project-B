@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% import "_ui.html" as ui with context %}
+{% block title %}{{ project.name }}{% endblock %}
+{% block content %}
+  <div class="split">
+    <div>
+      <small>{{ project.key }}</small>
+      <h1>{{ project.name }}</h1>
+    </div>
+    <div class="row">
+      {% if is_manager %}
+        <form method="post" action="{{ url_for('pages.archive_project', project_id=project.id) }}">
+          <button name="archived" value="{{ 'false' if project.archived_at else 'true' }}">
+            {{- "Restore" if project.archived_at else "Archive" }}</button>
+        </form>
+      {% endif %}
+      {% if not project.archived_at %}
+        {% if is_manager %}
+          <a class="button" href="{{ url_for('pages.team', project_id=project.id) }}">Team</a>
+          <a class="button" href="{{ url_for('pages.edit_project', project_id=project.id) }}">Edit project</a>
+        {% endif %}
+        <a class="button primary" href="{{ url_for('pages.new_task', project_id=project.id) }}">New task</a>
+      {% endif %}
+    </div>
+  </div>
+  {% if project.archived_at %}
+    <p class="notice">This project is archived. Its tasks are read-only until it is restored.</p>
+  {% endif %}
+  <p>{{ project.description }}</p>
+  <p class="muted">Owner {{ project.owner_name }}. Team: {{ project.members | map(attribute="name") | join(", ") }}.</p>
+  {% include "_task_list.html" %}
+{% endblock %}

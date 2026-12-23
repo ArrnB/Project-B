@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% import "_ui.html" as ui with context %}
+{% block title %}{{ task.ref }} {{ task.title }}{% endblock %}
+
+{% macro describe(event) %}
+  {%- if event.type == "created" %}created this task
+  {%- elif event.type == "comment" %}commented
+  {%- elif event.type == "assigned" %}assigned {{ event.new_value }}
+  {%- elif event.type == "unassigned" %}unassigned {{ event.old_value }}
+  {%- elif event.type == "blocker_added" %}added blocker {{ event.new_value }}
+  {%- elif event.type == "blocker_removed" %}removed blocker {{ event.old_value }}
+  {%- else %}changed {{ event.field | replace("_", " ") }} from <q>{{ event.old_value or "empty" }}</q> to <q>{{ event.new_value or "empty" }}</q>
+  {%- endif %}
+{%- endmacro %}
+
+{% block content %}
+  {% set read_only = task.project_archived_at %}
+  <small><a href="{{ url_for('pages.project', project_id=task.project_id) }}">{{ task.project_name }}</a> / {{ task.ref }}</small>
+  <div class="split">
+    <h1>{{ task.title }}</h1>
+    {% if not read_only %}
+      <div class="row">
+        {% if is_manager %}
+          <details class="confirm">
+            <summary class="button danger">Delete</summary>
+            <form class="panel" method="post" action="{{ url_for('pages.delete_task', task_id=task.id) }}">
+              <p>Delete {{ task.ref }}? It will disappear from every list.</p>
+              <button class="danger">Yes, delete it</button>
+            </form>
+          </details>
+        {% endif %}
+        <a class="button" href="{{ url_for('pages.edit_task', task_id=task.id) }}">Edit task</a>
+      </div>
+    {% endif %}
+  </div>
+  {% if read_only %}<p class="notice">This project is archived, so the task is read-only.</p>{% endif %}
+
+  <form class="moves" method="post" action="{{ url_for('pages.move_task', task_id=task.id) }}">
+    {{ ui.status_pill(task.status) }}
+    {% for to in task.allowed_moves %}
+      <button name="to" value="{{ to }}" class="{{ 'primary' if to != 'blocked' }}">{{ move_label(task.status, to) }}</button>
+    {% endfor %}
+  </form>
+  {% if task.status == "in_review" and waiting_on %}
+    <p class="notice">It can move to Done once {{ waiting_on | join(", ") }} is finished.</p>
+  {% endif %}
+  {{ ui.error_message(error) }}
+
+  <div class="task-layout">
+    <section>
+      <h2>Description</h2>
+      <p class="prose">{{ task.description or '<span class="muted">No description.</span>' | safe }}</p>
+      <h2>Timeline</h2>
+      <ol class="timeline">
+        {% for event in task.timeline %}
+          <li class="{{ 'comment' if event.type == 'comment' }}">
+            <div><strong>{{ event.actor }}</strong> {{ describe(event) }} <time datetime="{{ event.created_at }}">{{ event.created_at | local_time }}</time></div>
+            {% if event.type == "comment" %}<p>{{ event.new_value }}</p>{% endif %}
+          </li>
+        {% endfor %}
+      </ol>
+      {% if not read_only %}
+        <form class="stack" method="post" action="{{ url_for('pages.comment_on_task', task_id=task.id) }}">
+          <textarea name="body" required rows="3" aria-label="Comment" placeholder="Add a comment. Comments cannot be edited later.">
+{{ comment }}</textarea>
+          <div><button class="primary">Comment</button></div>
+        </form>
+      {% endif %}
+    </section>
+    <aside class="panel">
+      <dl>
+        <dt>Priority</dt><dd>{{ ui.priority_label(task.priority) }}</dd>
+        <dt>Due date</dt><dd>{{ ui.due_date(task.due_date) }}</dd>
+        <dt>Assignees</dt>
+        <dd>{{ task.assignees | map(attribute="name") | join(", ") or '<span class="muted">Nobody</span>' | safe }}</dd>
+        <dt>Blocked by</dt>
+        <dd>
+          {% for blocker in task.blockers %}
+            <div class="blocker">
+              <a href="{{ url_for('pages.task', task_id=blocker.id) }}">{{ blocker.ref }} {{ blocker.title }}</a>
+              {{ ui.status_pill(blocker.status) }}
+            </div>
+          {% else %}<span class="muted">Nothing</span>{% endfor %}
+        </dd>
+      </dl>
+    </aside>
+  </div>
+{% endblock %}

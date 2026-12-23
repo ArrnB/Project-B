@@ -1,4 +1,5 @@
 from .. import dates
+from ..db import scalar
 from ..errors import conflict
 from .projects import visible_projects_sql
 from .tasks import get_task
@@ -22,6 +23,11 @@ def list_alerts(db, user):
                EXISTS (SELECT 1 FROM task_assignees a WHERE a.task_id = t.id AND a.user_id = ?) AS can_dismiss
         {sql} ORDER BY t.due_date, t.id""", [dates.today(), user["id"], *params]).fetchall()
     return [{**row, "can_dismiss": bool(row["can_dismiss"])} for row in rows]
+
+
+def count_alerts(db, user):
+    sql, params = _open_alerts_sql(user)
+    return scalar(db, f"SELECT count(*) {sql}", params)
 
 
 def dismiss_alert(db, user, task_id):
