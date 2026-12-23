@@ -20,14 +20,13 @@
 {% block content %}
   <h1>Dashboard</h1>
   <div class="tiles">
-    <a class="panel tile" href="{{ url_for('pages.all_tasks') }}">
-      <span>Open tasks</span><strong>{{ data.headline.open }}</strong></a>
-    <a class="panel tile {{ 'warn' if data.headline.overdue }}" href="{{ url_for('pages.all_tasks', overdue='true', order='due:asc') }}">
-      <span>Overdue tasks</span><strong>{{ data.headline.overdue }}</strong></a>
-    <a class="panel tile" href="{{ url_for('pages.all_tasks', order='due:asc') }}">
-      <span>Due this week</span><strong>{{ data.headline.due_this_week }}</strong></a>
-    <a class="panel tile" href="{{ url_for('pages.all_tasks', status='done') }}">
-      <span>Completed this week</span><strong>{{ data.headline.completed_this_week }}</strong></a>
+    <div class="panel tile"><span>Open tasks</span><strong>{{ data.headline.open }}</strong></div>
+    <div class="panel tile {{ 'warn' if data.headline.overdue }}">
+      <span>Overdue tasks</span><strong>{{ data.headline.overdue }}</strong>
+      <a href="{{ url_for('pages.all_tasks', overdue='true', order='due:asc') }}">See the list</a>
+    </div>
+    <div class="panel tile"><span>Due this week</span><strong>{{ data.headline.due_this_week }}</strong></div>
+    <div class="panel tile"><span>Completed this week</span><strong>{{ data.headline.completed_this_week }}</strong></div>
   </div>
   <div class="charts">
     <section class="panel">
